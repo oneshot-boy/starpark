@@ -348,45 +348,47 @@ h3{font-size:clamp(16px,1.2vw,19px);line-height:1.46;font-weight:700;letter-spac
 .hero-visual{position:relative}
 .hero-photo{
   position:relative;
+  margin:0;
   border-radius:var(--radius-l);
   overflow:hidden;
   border:1px solid rgba(227,200,148,.28);
   box-shadow:var(--shadow-l);
   background:var(--navy-950);
 }
+/* 홍보 GIF(16:9)에 상·하단 문구가 들어 있어 잘리지 않도록 비율을 유지합니다. */
 .hero-photo img{
-  width:100%;height:clamp(300px,36vw,440px);
-  object-fit:cover;object-position:52% 42%;
-  filter:saturate(.92) contrast(1.04);
-}
-.hero-photo::after{
-  content:"";position:absolute;inset:0;
-  background:linear-gradient(180deg,rgba(8,14,24,.05) 40%,rgba(8,14,24,.75) 100%);
-  pointer-events:none;
+  display:block;
+  width:100%;height:auto;
+  aspect-ratio:16/9;
+  object-fit:contain;
+  background:var(--navy-950);
 }
 .hero-photo figcaption{
-  position:absolute;left:20px;bottom:16px;right:20px;
+  position:static;
+  padding:10px 18px 12px;
+  background:rgba(8,14,24,.72);
   font-size:12.5px;color:rgba(255,255,255,.82);
   display:flex;align-items:center;gap:7px;
-  z-index:1;
 }
 .hero-photo figcaption::before{
   content:"";width:16px;height:1px;background:var(--gold-400);
 }
 .hero-photo figcaption span{color:rgba(255,255,255,.5)}
 
+/* 이미지 위에 겹치지 않도록 사진 아래에 나란히 배치합니다. */
+.hero-chips{
+  display:flex;flex-wrap:wrap;gap:10px;
+  margin-top:14px;
+}
 .hero-chip{
-  position:absolute;
   display:flex;flex-direction:column;gap:1px;
-  padding:12px 16px;
+  padding:11px 16px;
   border-radius:14px;
   background:rgba(250,247,242,.97);
   color:var(--navy-900);
   box-shadow:0 16px 30px -18px rgba(8,14,24,.9);
   border:1px solid rgba(255,255,255,.7);
 }
-.hero-chip-a{left:-14px;top:24px}
-.hero-chip-b{right:-10px;bottom:58px}
 .hero-chip .chip-k{font-size:15px;font-weight:800;letter-spacing:-.02em}
 .hero-chip .chip-v{font-size:11.5px;color:var(--muted);font-weight:600}
 
@@ -453,15 +455,6 @@ h3{font-size:clamp(16px,1.2vw,19px);line-height:1.46;font-weight:700;letter-spac
 .spec-card-wide .spec-ico{grid-row:1 / span 2;margin-bottom:0}
 .spec-card-wide h3{grid-column:2;margin-bottom:6px}
 .spec-card-wide p{grid-column:2;max-width:62ch}
-.spec-card-feature{
-  grid-column:span 2;
-  background:
-    radial-gradient(420px 200px at 100% 0%,rgba(212,171,93,.16),transparent 70%),
-    linear-gradient(180deg,#fffdf9,#fbf6ea);
-  border-color:#e7d9b8;
-}
-.spec-card-feature .spec-ico{background:linear-gradient(140deg,var(--gold-300),var(--gold-500));color:#241a06}
-
 /* price panel */
 .price-panel{
   position:relative;
@@ -924,8 +917,6 @@ h3{font-size:clamp(16px,1.2vw,19px);line-height:1.46;font-weight:700;letter-spac
 @media (max-width:1080px){
   .site-nav{gap:16px}
   .site-nav a{font-size:13.5px}
-  .hero-chip-a{left:-8px}
-  .hero-chip-b{right:-4px}
   .spec-layout{grid-template-columns:1fr}
   .price-panel{max-width:560px}
 }
@@ -934,7 +925,6 @@ h3{font-size:clamp(16px,1.2vw,19px);line-height:1.46;font-weight:700;letter-spac
   .site-nav{display:none}
   .hero-grid{grid-template-columns:1fr;gap:34px}
   .hero-visual{max-width:560px}
-  .hero-photo img{height:clamp(260px,48vw,380px)}
   .video-layout{grid-template-columns:1fr;gap:34px}
   .video-stage{order:2}
   .loc-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -954,10 +944,9 @@ h3{font-size:clamp(16px,1.2vw,19px);line-height:1.46;font-weight:700;letter-spac
   .br-m{display:inline}
 
   .hero{padding-top:30px}
-  .hero-photo img{height:250px;object-position:50% 38%}
-  .hero-chip{padding:9px 13px;border-radius:11px}
-  .hero-chip-a{left:-6px;top:12px}
-  .hero-chip-b{right:-4px;bottom:48px}
+  .hero-chips{gap:8px;margin-top:12px}
+  .hero-chip{flex:1 1 calc(50% - 8px);padding:10px 13px;border-radius:11px}
+  .hero-photo figcaption{padding:8px 14px 10px;font-size:11.5px}
   .hero-chip .chip-k{font-size:13.5px}
   .hero-chip .chip-v{font-size:10.5px}
   .hero-actions{gap:10px}
@@ -969,7 +958,6 @@ h3{font-size:clamp(16px,1.2vw,19px);line-height:1.46;font-weight:700;letter-spac
   .hero-note{font-size:12px}
 
   .spec-card-grid{grid-template-columns:1fr}
-  .spec-card-feature{grid-column:auto}
   .spec-card-wide{grid-column:auto}
   .spec-card{padding:22px}
 
