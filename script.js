@@ -46,18 +46,42 @@
       return new Blob([bytes], { type: type });
     }
 
+    function fetchPart(index) {
+      var url = SOURCE_BASE + pad2(index) + '.txt';
+      function attempt(n) {
+        return fetch(url, { cache: 'force-cache' }).then(function (r) {
+          if (!r.ok) throw new Error('HTTP ' + r.status);
+          return r.text();
+        }).catch(function (err) {
+          if (n >= 3) throw err;
+          return new Promise(function (resolve) { setTimeout(resolve, 800 * n); })
+            .then(function () { return attempt(n + 1); });
+        });
+      }
+      return attempt(1);
+    }
+
+    // 느린 회선에서도 끊기지 않도록 3개씩 나눠 받고, 실패한 조각은 다시 시도합니다.
     function ensureSource() {
       if (sourceReady) return Promise.resolve();
       if (sourceWait) return sourceWait;
-      var reqs = [];
-      for (var i = 0; i < SOURCE_PARTS; i++) {
-        reqs.push(fetch(SOURCE_BASE + pad2(i) + '.txt', { cache: 'force-cache' })
-          .then(function (r) {
-            if (!r.ok) throw new Error('영상 조각을 불러오지 못했습니다');
-            return r.text();
-          }));
+
+      var parts = new Array(SOURCE_PARTS);
+      var next = 0;
+
+      function worker() {
+        var i = next++;
+        if (i >= SOURCE_PARTS) return Promise.resolve();
+        return fetchPart(i).then(function (text) {
+          parts[i] = text;
+          return worker();
+        });
       }
-      sourceWait = Promise.all(reqs).then(function (parts) {
+
+      var workers = [];
+      for (var w = 0; w < 3; w++) workers.push(worker());
+
+      sourceWait = Promise.all(workers).then(function () {
         video.src = URL.createObjectURL(base64ToBlob(parts.join(''), 'video/mp4'));
         sourceReady = true;
         sourceWait = null;
