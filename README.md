@@ -12,11 +12,18 @@ script.js       영상 재생, 지도 확대 모달, 하단 플로팅 바, 등�
 assets/
   starpark-hero.gif         첫 화면(히어로) 단지 외관 홍보 이미지 (640×360, 상·하단 문구 포함)
   exterior.jpg              이전 히어로 사진 (현재 페이지에서 사용하지 않음)
-  starpark-shorts.mp4       30초 세로형(9:16) 홍보 영상
-  starpark-shorts-thumb.jpg  영상 포스터(커버)
+  starpark-shorts.mp4       이전 30초 홍보 영상 (현재 페이지에서 사용하지 않음)
+  starpark-shorts-thumb.jpg 영상 포스터(커버)
+  starpark-shorts.b64.part00~08.txt  현재 재생되는 30초 영상(5.6MB)을 base64 텍스트로 나눈 조각
+  starpark-shorts-thumb.jpg.b64      포스터(커버) 최신본을 base64 텍스트로 둔 파일
   map-school.jpg            생활권·학군 지도
   map-access.jpg            교통·거리 지도
 ```
+
+영상과 커버는 저장소 웹 업로드가 이진 파일을 거부해(HTTP 400), 텍스트 조각으로 올려 두고
+`script.js`가 재생 시점에 이어 붙여 재생합니다. 조각 9개를 모두 받은 뒤 재생되며,
+나중에 mp4를 직접 올릴 수 있게 되면 `index.html`의 `<video>`에 `<source>`를 다시 넣고
+`script.js`의 로더 블록을 지우면 됩니다.
 
 ## 사용한 사실 (분양 홍보 자료·영상·지도에서 확인된 내용만)
 
@@ -34,6 +41,9 @@ assets/
 
 ## 수정 이력
 
+- 2026-11-30: 30초 쇼츠를 새로 제작한 버전으로 교체(지원 혜택 자막 제거, 7장면 목차).
+  영상·커버는 `assets/starpark-shorts.b64.part00~08.txt`와 `assets/starpark-shorts-thumb.jpg.b64`로 배포하고
+  `script.js`가 재생 시점에 조립합니다. 영상이 재생되지 않는 환경에서는 유튜브 쇼츠로 안내합니다.
 - 2026-11-28: 첫 화면 사진을 첨부받은 홍보 GIF(`assets/starpark-hero.gif`)로 교체(16:9 비율 유지, 문구 잘림 없음).
   ‘전자제품·등기·인테리어 일부 지원’ 카드와 분양 조건 패널의 해당 항목을 제거.
 - 2026-11-28: ‘방문 전 확인 체크리스트’에서 ‘지원 항목의 범위와 시기’ 항목을 빼고 네 항목(1~4번)으로 정리.
