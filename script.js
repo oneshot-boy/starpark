@@ -26,13 +26,71 @@
   if (video && overlay) {
     var playLabel = overlay.querySelector('.overlay-caption');
 
-    function playVideo() {
-      video.controls = true;            // 재생을 시작하면 기본 컨트롤을 보여줍니다
-      var p = video.play();
-      if (p && typeof p.catch === 'function') {
-        p.catch(function () { /* 자동재생이 막히면 기본 컨트롤을 그대로 둡니다 */ });
+    /* 홍보 영상은 mp4 대신 base64 텍스트 조각(assets/starpark-shorts.b64.part00~08.txt)으로
+       배포되어, 처음 재생할 때 브라우저에서 이어 붙여 재생합니다. */
+    var SOURCE_PARTS = 9;
+    var SOURCE_BASE = 'assets/starpark-shorts.b64.part';
+    var THUMB_B64 = 'assets/starpark-shorts-thumb.jpg.b64';
+    var sourceReady = false;
+    var sourceWait = null;
+
+    function pad2(n) {
+      return (n < 10 ? '0' : '') + n;
+    }
+
+    function base64ToBlob(b64, type) {
+      var bin = atob(String(b64).replace(/\s+/g, ''));
+      var len = bin.length;
+      var bytes = new Uint8Array(len);
+      for (var i = 0; i < len; i++) bytes[i] = bin.charCodeAt(i);
+      return new Blob([bytes], { type: type });
+    }
+
+    function ensureSource() {
+      if (sourceReady) return Promise.resolve();
+      if (sourceWait) return sourceWait;
+      var reqs = [];
+      for (var i = 0; i < SOURCE_PARTS; i++) {
+        reqs.push(fetch(SOURCE_BASE + pad2(i) + '.txt', { cache: 'force-cache' })
+          .then(function (r) {
+            if (!r.ok) throw new Error('영상 조각을 불러오지 못했습니다');
+            return r.text();
+          }));
       }
-      overlay.classList.add('is-hidden');
+      sourceWait = Promise.all(reqs).then(function (parts) {
+        video.src = URL.createObjectURL(base64ToBlob(parts.join(''), 'video/mp4'));
+        sourceReady = true;
+        sourceWait = null;
+      }, function (err) {
+        sourceWait = null;
+        throw err;
+      });
+      return sourceWait;
+    }
+
+    // 커버 이미지도 최신본(텍스트 base64)으로 바꿔 둡니다. 실패해도 원래 포스터가 그대로 남습니다.
+    fetch(THUMB_B64, { cache: 'force-cache' }).then(function (r) {
+      return r.ok ? r.text() : '';
+    }).then(function (b64) {
+      if (b64) video.setAttribute('poster', URL.createObjectURL(base64ToBlob(b64, 'image/jpeg')));
+    }).catch(function () { /* 포스터 교체 실패는 무시 */ });
+
+    function playVideo() {
+      var original = playLabel ? playLabel.textContent : '';
+      if (!sourceReady && playLabel) playLabel.textContent = '영상 준비 중…';
+
+      ensureSource().then(function () {
+        video.controls = true;          // 재생을 시작하면 기본 컨트롤을 보여줍니다
+        var p = video.play();
+        if (p && typeof p.catch === 'function') {
+          p.catch(function () { /* 자동재생이 막히면 기본 컨트롤을 그대로 둡니다 */ });
+        }
+        overlay.classList.add('is-hidden');
+        if (playLabel && original) playLabel.textContent = original;
+      }).catch(function () {
+        if (playLabel) playLabel.textContent = '영상을 불러오지 못했습니다';
+        overlay.classList.remove('is-hidden');
+      });
     }
 
     overlay.addEventListener('click', playVideo);
