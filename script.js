@@ -19,16 +19,18 @@
   window.addEventListener('scroll', onScroll, { passive: true });
   onScroll();
 
-  /* ---------- 30초 홍보 영상 ---------- */
+  /* ---------- 20초 홍보 영상 ---------- */
   var video = document.getElementById('promoVideo');
   var overlay = document.getElementById('videoOverlay');
 
   if (video && overlay) {
     var playLabel = overlay.querySelector('.overlay-caption');
 
-    /* 홍보 영상은 mp4 대신 base64 텍스트 조각(assets/starpark-shorts.b64.part00~08.txt)으로
-       배포되어, 처음 재생할 때 브라우저에서 이어 붙여 재생합니다. */
-    var SOURCE_PARTS = 9;
+    /* 홍보 영상은 mp4 대신 base64 텍스트 조각(assets/starpark-shorts.b64.part00~21.txt)으로
+       배포되어, 처음 재생할 때 브라우저에서 이어 붙여 재생합니다.
+       영상·커버를 바꿀 때는 CACHE_V 값을 올려 방문자 캐시에 이전 영상이 남지 않게 합니다. */
+    var CACHE_V = '20261230';
+    var SOURCE_PARTS = 22;
     var SOURCE_BASE = 'assets/starpark-shorts.b64.part';
     var THUMB_B64 = 'assets/starpark-shorts-thumb.jpg.b64';
     var sourceReady = false;
@@ -47,7 +49,7 @@
     }
 
     function fetchPart(index) {
-      var url = SOURCE_BASE + pad2(index) + '.txt';
+      var url = SOURCE_BASE + pad2(index) + '.txt?v=' + CACHE_V;
       function attempt(n) {
         return fetch(url, { cache: 'force-cache' }).then(function (r) {
           if (!r.ok) throw new Error('HTTP ' + r.status);
@@ -93,7 +95,7 @@
     }
 
     // 커버 이미지도 최신본(텍스트 base64)으로 바꿔 둡니다. 실패해도 원래 포스터가 그대로 남습니다.
-    fetch(THUMB_B64, { cache: 'force-cache' }).then(function (r) {
+    fetch(THUMB_B64 + '?v=' + CACHE_V, { cache: 'force-cache' }).then(function (r) {
       return r.ok ? r.text() : '';
     }).then(function (b64) {
       if (b64) video.setAttribute('poster', URL.createObjectURL(base64ToBlob(b64, 'image/jpeg')));
@@ -138,7 +140,7 @@
 
     // 영상으로 스크롤해 들어오면 덮개는 그대로 두어 사용자가 직접 재생하도록 합니다.
     video.addEventListener('loadedmetadata', function () {
-      if (!video.poster && playLabel) playLabel.textContent = '30초 홍보 영상 재생';
+      if (!video.poster && playLabel) playLabel.textContent = '20초 홍보 영상 재생';
     });
   }
 
